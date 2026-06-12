@@ -3,13 +3,14 @@
 Supply-chain defense for JavaScript/TypeScript repos and AI-agent tooling.
 Enforces exact package versions, gates new dependencies before install, and
 scans for the npm "whitespace-injector / blockchain dead-drop RAT" that hit a
-production codebase (ViralBrain) in June 2026.
+production codebase in 2026.
 
 Zero dependencies — plain Python 3 stdlib. A supply-chain tool should not have
 a supply chain.
 
-> **Private repo.** Contains real incident details (team names, secret key
-> names, decoded malware analysis). Do not make public.
+General-purpose and anonymized — safe to share with teams and clients. The
+threat intel (markers, wallets, C2 hosts, compromised packages) is public IOC
+data; no private/customer details are included.
 
 ## Why this exists
 
@@ -97,7 +98,7 @@ forensics/    deobfuscated-analysis.txt  (inert — analysis output, not runnabl
 
 ## For the team
 
-If you ever built ViralBrain or any `Humanoidz-ai` repo, run the self-check in
+If you ever built a potentially affected repo, run the self-check in
 [`docs/TEAM-COMPROMISE-CHECK.md`](docs/TEAM-COMPROMISE-CHECK.md) and rotate
 credentials per [`docs/ROTATION-PLAN.md`](docs/ROTATION-PLAN.md).
 

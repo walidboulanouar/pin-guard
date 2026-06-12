@@ -134,7 +134,7 @@ When running this skill, check whether Sage is installed
 
 Full list with sources: `iocs.json`.
 
-## Installing in another repo (for Roald's team)
+## Installing in another repo
 
 Copy this folder to the target repo:
 

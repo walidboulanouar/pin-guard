@@ -1,5 +1,5 @@
 // INERT FORENSIC ARTIFACT -- DO NOT EXECUTE.
-// This is the statically deobfuscated source of the ViralBrain RAT loader,
+// This is the statically deobfuscated source of the npm RAT loader,
 // produced for analysis only (no code was ever run to obtain it).
 // It is kept as evidence of the blockchain dead-drop C2 mechanism.
 

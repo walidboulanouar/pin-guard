@@ -1,6 +1,6 @@
 {
   "updated": "2026-06-12",
-  "source_incident": "Untaylored npm supply-chain incident, June 2026. Entry point: unpinned npx <pkg>@latest MCP run.",
+  "source_incident": "npm whitespace-injector / blockchain dead-drop RAT, 2026. Entry point: unpinned npx <pkg>@latest.",
   "compromised_packages": {
     "mgc": {
       "bad_versions": [
@@ -37,7 +37,7 @@
     "fullnode.mainnet.aptoslabs.com"
   ],
   "loader_behavior": {
-    "detail": "Stage-2 is a blockchain dead-drop RAT loader. Reverse-engineered from the ViralBrain sample: reads a TRON wallet's latest tx data, reverses it to a BSC tx hash, fetches that tx input, decodes hex to a command, and runs it via child_process spawn('node','-e', cmd). Full remote code execution on demand.",
+    "detail": "Stage-2 is a blockchain dead-drop RAT loader. Reverse-engineered from a real sample: reads a TRON wallet's latest tx data, reverses it to a BSC tx hash, fetches that tx input, decodes hex to a command, and runs it via child_process spawn('node','-e', cmd). Full remote code execution on demand.",
     "code_patterns": [
       "child_process",
       "eth_getTransactionByHash",
