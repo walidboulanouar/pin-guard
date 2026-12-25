@@ -79,6 +79,17 @@ takeover pattern), presence of install scripts, and known-compromised
 versions from `iocs.json`. Use this on every new MCP server or CLI tool
 before first run.
 
+### Check an agent skill before installing it
+
+```bash
+python3 scripts/skill_scan.py <folder | owner/repo | anything `npx skills add` accepts>
+```
+
+Run it before any `npx skills add`, plugin install or copied skill folder.
+Critical finding: do not install, by any route; show the user. High finding:
+let the user decide. `skill_gate.py` does this automatically as a Claude Code
+hook (setup in `README.md`).
+
 ## Rules for Claude when running this skill
 
 1. Never apply `pin.py --write` without showing the dry-run output first and

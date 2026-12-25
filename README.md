@@ -42,7 +42,10 @@ python3 scripts/verify.py some-package@1.2.3
 # 4. Install the pre-commit guard (blocks infected commits)
 bash scripts/install-hook.sh /path/to/repo
 
-# 5. Runtime layer (recommended): install Sage
+# 5. Check an agent skill BEFORE installing it (a folder, or anything `npx skills add` accepts)
+python3 scripts/skill_scan.py owner/repo
+
+# 6. Runtime layer (recommended): install Sage
 bash scripts/install-sage.sh
 ```
 
@@ -60,6 +63,64 @@ bash scripts/install-sage.sh
 - Blockchain-C2 host / wallet references in source (the RAT loader signature)
 - `setup.cjs` droppers, `.bat` entries in `.gitignore`
 - Missing lockfile, `npm install` instead of `npm ci`, missing `save-exact`
+
+## Agent skills
+
+A skill is code your agent runs for you. In December 2026 about 10,000 fake
+skills on skills.sh ([LeaderboardCoup](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/))
+told agents to run a bundled infostealer. Many had passed the marketplace's own audits.
+
+`skill_scan.py` checks a skill folder, or anything `npx skills add` accepts. It
+never runs a skill:
+
+| Severity | Finding |
+|---|---|
+| critical | known campaign markers and hosts, bundled `node_modules`, Windows executables, embedded code that is decoded and executed, code hidden behind spaces, orders to run a script immediately on install |
+| high | commands or hooks that run whenever the skill loads (`` !`node ...` ``), setup scripts to run after installing, `curl \| sh` in scripts, native binaries, files too large to read |
+| warn | a campaign marker or `curl \| sh` that is only mentioned in text |
+
+`skill_gate.py` is a Claude Code hook for `npx skills add`, `use`, `install`,
+`update` and `sync`. It lets the real skills CLI install into a throwaway home
+folder, scans what landed there, and deletes it. Critical findings are denied,
+and so is any install it can't check or can't finish in time. High findings ask
+you. Add it to `~/.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 ~/pin-guard/scripts/skill_gate.py", "timeout": 300 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Keep that timeout above the gate's own limit of 240 seconds (change it with
+`PIN_GUARD_SKILL_TIMEOUT`). Claude Code lets a command through when its hook
+times out.
+
+It needs Python 3.9+, npm and git. Expect a few seconds for a small repo and
+about two minutes to update 40 skills.
+
+Limits:
+
+- The rules are static, so "nothing found" is not proof of safety.
+- The hook doesn't see installs you type in your own terminal, plugin installs,
+  or skills copied in with `git clone` or `cp`. Run `skill_scan.py` on those.
+- Nor does it see installs inside a script file that the agent runs.
+- `install`, `update` and `sync` are denied when chained after other commands,
+  and `sync -r` always is, because the check can't see what they will install.
+- The skill can change between the check and the install.
+- `npx skills check` is not checked. In some older CLI versions it also updates.
+- pin-guard describes the patterns it looks for, so scanning pin-guard itself
+  reports high findings.
+
+Tests: `python3 -m unittest discover -s tests`
 
 ## Install as a Claude Code skill
 
@@ -82,6 +143,7 @@ Stop on any ioc-* finding. Never npx @latest; pin all versions.
 | Pre-flight | `CLAUDE.md` rule | Claude scans before touching a repo |
 | Pre-commit | `install-hook.sh` | git blocks infected commits |
 | Pre-install | `verify.py` | bad package before it lands |
+| Pre-install | `skill_gate.py` | malicious agent skills before they land |
 | Static | `scan.py` | markers, configs, lockfiles, C2 refs |
 | Pinning | `pin.py` | removes unpinned-version risk |
 | Runtime | Sage | intercepts tool calls at execution |
@@ -90,6 +152,8 @@ Stop on any ioc-* finding. Never npx @latest; pin all versions.
 
 ```
 scripts/      scan.py  pin.py  verify.py  install-hook.sh  install-sage.sh
+              skill_scan.py  skill_gate.py  skill_command.py  skill_stage.py
+tests/        unittest suite for the skill scanner and gate
 iocs.json     indicators of compromise (update as new attacks land)
 SKILL.md      Claude Code skill manifest
 docs/         INCIDENT-REPORT  TEAM-COMPROMISE-CHECK  ROTATION-PLAN  KNOWLEDGE-BASE
